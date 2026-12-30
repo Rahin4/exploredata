@@ -1,10 +1,10 @@
 import * as duckdb from '@duckdb/duckdb-wasm'
-import wasm from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url'
+const DUCKDB_WASM_URL = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.33.1-dev57.0/dist/duckdb-mvp.wasm'
 import workerUrl from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url'
 let dbPromise: Promise<any> | null = null
 export function getDb() {
   if (!dbPromise) dbPromise = (async () => {
-    const bundle = await duckdb.selectBundle({ mvp: { mainModule: wasm, mainWorker: workerUrl } } as any)
+    const bundle = await duckdb.selectBundle({ mvp: { mainModule: DUCKDB_WASM_URL, mainWorker: workerUrl } } as any)
     const worker = new Worker(new URL(bundle.mainWorker!, import.meta.url), { type: 'module' })
     const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker)
     await db.instantiate(bundle.mainModule, bundle.pthreadWorker)
