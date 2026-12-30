@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-ssr/
+*.local
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# scratch / local-only files (not part of the project)
+*.py
+*.docx
+new_add.txt
+.freebuff/
+dbg*.py
+fix*.py
+patch*.py
+
+# env
+.env
+.env.*
+!.env.example
+
