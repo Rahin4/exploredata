@@ -26,6 +26,9 @@ dbg*.py
 fix*.py
 patch*.py
 
+# wrangler local state
+.wrangler/
+
 # env
 .env
 .env.*

@@ -95,7 +95,7 @@ From the Explore tab, for the active dataset version:
 You need [Node.js](https://nodejs.org) 18+.
 
 ```bash
-git clone https://github.com/<your-username>/exploredata.git
+git clone https://github.com/Rahin4/exploredata.git
 cd exploredata/app
 npm install
 npm run dev
