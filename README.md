@@ -6,11 +6,13 @@
 
 No code needed to clean, join, chart or export. Your files never leave your device.
 
-![Local-first](https://img.shields.io/badge/100%25_local--first-no_uploads-C23E73?style=for-the-badge)
-![React](https://img.shields.io/badge/React_19-1D356D?style=for-the-badge&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-52366F?style=for-the-badge&logo=typescript&logoColor=white)
-![DuckDB-Wasm](https://img.shields.io/badge/DuckDB--Wasm-86396E?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-54_passing-86396E?style=for-the-badge)
+![Local-first](https://img.shields.io/badge/100%25_local--first-no_uploads-7F5D99?style=for-the-badge)
+![React](https://img.shields.io/badge/React_19-4C2365?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7F5D99?style=for-the-badge&logo=typescript&logoColor=white)
+![DuckDB-Wasm](https://img.shields.io/badge/DuckDB--Wasm-9E7EB5?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-54_passing-7F5D99?style=for-the-badge)
+
+Live app: https://exploredata.pages.dev (no install needed, runs in the browser)
 
 </div>
 
@@ -53,7 +55,7 @@ So I built ExploreData for that first, hardest step: **getting several raw files
 
 ### Import & workspace
 - Drag-and-drop anywhere, multi-file batch import, or the Import button in the sidebar.
-- Datasets live in a minimal list in the left sidebar under **Datasets in this project** — click a name to open it, hover for rows/columns/version, use the small ✕ to remove it (with confirmation; Undo brings it back).
+- Datasets live in a clean list in the left sidebar under **Datasets in this project** (the pane scrolls when the list is long) — click a name to open it, hover for rows/columns/version, use the small × icon to remove it (with confirmation; Undo brings it back).
 - Sessions are saved in your browser (IndexedDB), so a refresh does not lose your work. A storage card shows usage, and **Clear saved session** removes the saved copy.
 - Everything runs locally. No account, no upload, no telemetry.
 
@@ -89,6 +91,8 @@ From the Explore tab, for the active dataset version:
 - **Data dictionary (CSV)** — every column with type and summary statistics
 - **Project report (.md)** — overview + your full operation history
 - **Reproduce script (.py)** — a standalone pandas script generated from the history that replays your steps
+
+On the design side: one purple palette (`#4C2365`, `#7F5D99`, `#9E7EB5`, `#C4A4DA`), Onest for text and Share Tech for headings, numbers and the logo. Buttons and tabs are all the same height, icons are simple SVGs, and the layout collapses properly on phones. I also darkened the smaller text so it's easier to read.
 
 ## Quick start
 
@@ -172,6 +176,20 @@ npm test
 ```
 
 The suite covers filtering, joining, statistics, insights and econ helpers (54 tests across 6 files).
+
+## Deployment
+
+Hosted on Cloudflare Pages: https://exploredata.pages.dev
+
+Redeploying is just:
+
+```bash
+cd app
+npm run build
+npx wrangler pages deploy dist --project-name=exploredata
+```
+
+`wrangler.toml` points at `dist/` and falls back to `index.html` for unknown routes. `npm run build` type-checks first, so a broken build won't get deployed by accident. One thing to know: DuckDB-Wasm needs COOP/COEP headers — the Vite dev server sets them, and if you ever put the app behind a proxy or custom domain, keep them on the WASM files.
 
 ## License
 

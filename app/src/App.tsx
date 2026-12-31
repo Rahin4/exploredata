@@ -27,7 +27,7 @@ function LockIcon() {
   return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4" /><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" /><path d="M12 14.4v2.4" /></svg>
 }
 function BrandMark({ id }: { id: string }) {
-  return <svg className="brandmark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#1D356D" /><stop offset=".55" stopColor="#86396E" /><stop offset="1" stopColor="#C23E73" /></linearGradient></defs><rect width="64" height="64" rx="15" fill={'url(#' + id + ')'} /><rect x="14" y="36" width="8" height="14" rx="2.5" fill="#fff" opacity=".85" /><rect x="28" y="28" width="8" height="22" rx="2.5" fill="#fff" opacity=".92" /><rect x="42" y="18" width="8" height="32" rx="2.5" fill="#fff" /></svg>
+  return <svg className="brandmark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#4C2365" /><stop offset=".55" stopColor="#7F5D99" /><stop offset="1" stopColor="#9E7EB5" /></linearGradient></defs><rect width="64" height="64" rx="15" fill={'url(#' + id + ')'} /><rect x="14" y="36" width="8" height="14" rx="2.5" fill="#fff" opacity=".85" /><rect x="28" y="28" width="8" height="22" rx="2.5" fill="#fff" opacity=".92" /><rect x="42" y="18" width="8" height="32" rx="2.5" fill="#fff" /></svg>
 }
 
 function TabIcon({ k }: { k: string }) {
@@ -60,8 +60,8 @@ function ColumnChart({ p, theme, onPick }: { p: Profile; theme: Theme; onPick?: 
     import('echarts').then(ech => {
       if (disposed || !ref.current) return
       chart = ech.init(ref.current)
-    const axis = theme === 'dark' ? '#e3d7f2' : '#4a3566'
-    const grid = theme === 'dark' ? 'rgba(255,255,255,.20)' : '#ded2ec'
+    const axis = theme === 'dark' ? '#f2e9fc' : '#3d1f59'
+    const grid = theme === 'dark' ? 'rgba(255,255,255,.18)' : '#ddd0e8'
     const isTop = p.type !== 'numeric' && p.type !== 'date'
     const data = p.values.slice(0, 10)
     const cats = (isTop ? p.top.map(t => t.label) : p.binLabels).slice(0, 10)
@@ -70,10 +70,10 @@ function ColumnChart({ p, theme, onPick }: { p: Profile; theme: Theme; onPick?: 
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, renderMode: 'richText',
         formatter: (params: any) => { const i = params[0].dataIndex; const label = cats[i] ?? (p.type === 'numeric' ? `Bin ${i + 1}` : ''); return `${label}\n${params[0].value.toLocaleString()} rows` } },
       grid: { left: 8, right: 12, top: 18, bottom: 8, containLabel: true },
-      xAxis: { type: 'category', data: cats.map(c => short(String(c))), axisLabel: { color: axis, fontSize: 11, interval: 0, rotate: cats.length > 5 ? 32 : 0 }, axisLine: { lineStyle: { color: grid } }, axisTick: { show: false } },
-      yAxis: { type: 'value', name: 'rows', nameTextStyle: { color: axis, fontSize: 11 }, axisLabel: { color: axis, fontSize: 11 }, splitLine: { lineStyle: { color: grid } } },
-      series: [{ name: 'rows', type: 'bar', data, barWidth: '60%', cursor: 'pointer', itemStyle: { color: '#0284c7', borderRadius: [5, 5, 0, 0] },
-        label: { show: data.length <= 8, position: 'top', color: axis, fontSize: 11, formatter: (pr: any) => pr.value.toLocaleString() } }],
+      xAxis: { type: 'category', data: cats.map(c => short(String(c))), axisLabel: { color: axis, fontSize: 13, fontWeight: 600, interval: 0, rotate: cats.length > 5 ? 32 : 0 }, axisLine: { lineStyle: { color: grid } }, axisTick: { show: false } },
+      yAxis: { type: 'value', name: 'rows', nameTextStyle: { color: axis, fontSize: 13, fontWeight: 600 }, axisLabel: { color: axis, fontSize: 13, fontWeight: 600 }, splitLine: { lineStyle: { color: grid } } },
+      series: [{ name: 'rows', type: 'bar', data, barWidth: '60%', cursor: 'pointer', itemStyle: { color: '#7F5D99', borderRadius: [5, 5, 0, 0] },
+        label: { show: data.length <= 8, position: 'top', color: axis, fontSize: 13, fontWeight: 600, formatter: (pr: any) => pr.value.toLocaleString() } }],
     })
     // Click anywhere in a bar column, not only on the bar itself: small bars are hard to hit.
     chart.getZr().on('click', (e: any) => {
@@ -426,17 +426,17 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
       ) : !active && tab !== 'contact' ? (
         <div style={{ padding: '8px 24px', maxWidth: 640, margin: '0 auto' }}><div className={'empty' + (dragging ? ' drag' : '')}>
           <svg className="heroart" viewBox="0 0 320 170" role="img" aria-label="Illustration: drop a messy file in, get a clean chart out" style={{ width: '100%', maxWidth: 520, height: 'auto', margin: '0 auto', display: 'block' }}>
-            <defs><linearGradient id="ha1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e879f9"/><stop offset="1" stopColor="#22d3ee"/></linearGradient></defs>
-            <rect x="20" y="42" width="105" height="96" rx="14" fill="none" stroke="#f43f5e" strokeWidth="2.5" strokeDasharray="8 6"/>
-            <rect x="34" y="58" width="77" height="13" rx="6" fill="#f43f5e" opacity=".6"/>
-            <rect x="34" y="80" width="55" height="13" rx="6" fill="#94a3b8"/>
-            <rect x="34" y="102" width="77" height="13" rx="6" fill="#94a3b8"/>
+            <defs><linearGradient id="ha1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9E7EB5"/><stop offset="1" stopColor="#C4A4DA"/></linearGradient></defs>
+            <rect x="20" y="42" width="105" height="96" rx="14" fill="none" stroke="#7F5D99" strokeWidth="2.5" strokeDasharray="8 6"/>
+            <rect x="34" y="58" width="77" height="13" rx="6" fill="#7F5D99" opacity=".6"/>
+            <rect x="34" y="80" width="55" height="13" rx="6" fill="#C4A4DA"/>
+            <rect x="34" y="102" width="77" height="13" rx="6" fill="#C4A4DA"/>
             <path d="M132 88 h44 m0 0 -10 -10 m10 10 -10 10" stroke="url(#ha1)" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
             <rect x="192" y="42" width="108" height="96" rx="14" fill="none" stroke="url(#ha1)" strokeWidth="2.5"/>
-            <rect x="208" y="104" width="18" height="22" rx="4" fill="#22d3ee"/>
-            <rect x="232" y="86" width="18" height="40" rx="4" fill="#38bdf8"/>
-            <rect x="256" y="66" width="18" height="60" rx="4" fill="#e879f9"/>
-            <rect x="280" y="50" width="18" height="76" rx="4" fill="#f472b6"/>
+            <rect x="208" y="104" width="18" height="22" rx="4" fill="#C4A4DA"/>
+            <rect x="232" y="86" width="18" height="40" rx="4" fill="#9E7EB5"/>
+            <rect x="256" y="66" width="18" height="60" rx="4" fill="#9E7EB5"/>
+            <rect x="280" y="50" width="18" height="76" rx="4" fill="#7F5D99"/>
             <text x="72" y="160" textAnchor="middle" fontSize="12" fill="currentColor" opacity=".75">messy file</text>
             <text x="246" y="160" textAnchor="middle" fontSize="12" fill="currentColor" opacity=".75">clean chart</text>
           </svg>
@@ -449,7 +449,7 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
       <div className="layout">
         <aside className="panel sidepane">
           <div className="side-sec-head"><h3>Datasets in this project</h3><span className="side-count" title={datasets.length + ' dataset' + (datasets.length === 1 ? '' : 's')}>{datasets.length}</span></div>
-<div className="dslist dsmini">{datasets.map(d => <div key={d.id} className="dsrow"><button className={'dsitem' + (d.id === active.id ? ' active' : '')} onClick={() => setActiveId(d.id)} aria-current={d.id === active.id} title={d.name + ' · v' + d.version + ' · ' + numFmt(d.rows.length) + ' rows · ' + d.columns.length + ' cols' + (dsSrc(d) ? ' · ' + dsSrc(d) : '')}><span className="dsname">{dsLabel(d)}</span></button><button className="dsremove" onClick={() => removeDataset(d)} title={'Remove ' + d.name + ' (Undo brings it back)'} aria-label={'Remove ' + d.name}>✕</button></div>)}</div>
+<div className="dslist dsmini">{datasets.map(d => <div key={d.id} className="dsrow"><button className={'dsitem' + (d.id === active.id ? ' active' : '')} onClick={() => setActiveId(d.id)} aria-current={d.id === active.id} title={d.name + ' · v' + d.version + ' · ' + numFmt(d.rows.length) + ' rows · ' + d.columns.length + ' cols' + (dsSrc(d) ? ' · ' + dsSrc(d) : '')}><span className="dsname">{dsLabel(d)}</span></button><button className="dsremove" onClick={() => removeDataset(d)} title={'Remove ' + d.name + ' (Undo brings it back)'} aria-label={'Remove ' + d.name} ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>)}</div>
           <button className="btn secondary side-import" onClick={() => fileRef.current?.click()}><span className="side-btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" /></svg></span>Import files</button>
           <div className={'drop side-drop' + (dragging ? ' drag' : '')} onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click() } }} aria-label="Drop files anywhere, or click to choose files">
             <span className="drop-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15.5V5m0 0 3.8 3.8M12 5 8.2 8.8" /><path d="M4.5 15.5V18a2.5 2.5 0 0 0 2.5 2.5h10A2.5 2.5 0 0 0 19.5 18v-2.5" /></svg></span>
@@ -465,7 +465,7 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
             <button className="clean-card-btn" onClick={() => setTab('clean')}>Open Clean <span aria-hidden="true">→</span></button>
           </section>
 
-          <div className="sidehead"><h3>History</h3><div className="sidelinks"><button className="linkbtn" onClick={doUndo} disabled={!canUndo}>↶ Undo</button><button className="linkbtn" onClick={doRedo} disabled={!canRedo}>Redo ↷</button></div></div>
+          <div className="sidehead"><h3>History</h3><div className="sidelinks"><button className="linkbtn" onClick={doUndo} disabled={!canUndo}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4" /><path d="M4 9h9a6 6 0 0 1 0 12h-3" /></svg> Undo</button><button className="linkbtn" onClick={doRedo} disabled={!canRedo}>Redo <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 5 4 4-4 4" /><path d="M20 9h-9a6 6 0 0 0 0 12h3" /></svg></button></div></div>
           {history.length ? <ol className="hist-timeline">{history.slice(0, 8).map((h, i) => <li key={i} className={'hist-step' + (i === 0 ? ' hist-latest' : '')}><span className="hist-rail" aria-hidden="true"><span className="hist-node" /></span><span className="hist-card"><span className="hist-eyebrow">{i === 0 ? 'Latest step' : 'Step ' + (history.length - i)}</span><span className="hist-text">{cleanText(h)}</span></span></li>)}</ol> : <p className="hist-empty">No changes yet — your steps will appear here, newest first.</p>}
           <div className="savecard">
             <div className="savecard-row">
@@ -478,7 +478,7 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
           </div>
         </aside>
         <main style={{ minWidth: 0 }}>
-          <div className="hero-band" style={{position:'relative',overflow:'hidden'}}><svg viewBox="0 0 300 90" aria-hidden="true" style={{position:'absolute',right:14,bottom:0,height:84,opacity:.45}}><rect x="10" y="52" width="22" height="30" rx="4" fill="#22d3ee"/><rect x="42" y="36" width="22" height="46" rx="4" fill="#38bdf8"/><rect x="74" y="20" width="22" height="62" rx="4" fill="#e879f9"/><rect x="106" y="8" width="22" height="74" rx="4" fill="#f472b6"/><path d="M150 70 C180 30 210 60 240 32 S285 18 292 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8"/></svg><h2 style={{position:'relative'}}>{active.name}</h2><p>{numFmt(active.rows.length)} rows × {active.columns.length} columns — clean it first, then chart it. Everything stays on this device; nothing is uploaded.</p></div><div className="stats">
+          <div className="hero-band" style={{position:'relative',overflow:'hidden'}}><svg viewBox="0 0 300 90" aria-hidden="true" style={{position:'absolute',right:14,bottom:0,height:84,opacity:.45}}><rect x="10" y="52" width="22" height="30" rx="4" fill="#C4A4DA"/><rect x="42" y="36" width="22" height="46" rx="4" fill="#9E7EB5"/><rect x="74" y="20" width="22" height="62" rx="4" fill="#9E7EB5"/><rect x="106" y="8" width="22" height="74" rx="4" fill="#7F5D99"/><path d="M150 70 C180 30 210 60 240 32 S285 18 292 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8"/></svg><h2 style={{position:'relative'}}>{active.name}</h2><p>{numFmt(active.rows.length)} rows × {active.columns.length} columns — clean it first, then chart it. Everything stays on this device; nothing is uploaded.</p></div><div className="stats">
             <div className="stat"><b>{active.name} · v{active.version}</b><span>{numFmt(active.rows.length)} rows × {active.columns.length} columns</span></div>
             <div className="stat"><b>{profiles.filter(p => p.type === 'numeric').length}</b><span>numeric columns detected</span></div>
             <div className="stat"><b>{avgMissing}%</b><span>average missing values</span></div>
@@ -519,7 +519,7 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
                 <div><b>{numFmt(diag.projectedRows)}</b><span>projected output rows</span></div><div><b>{numFmt(diag.matchedLeft)} / {numFmt(diag.leftRows)}</b><span>left rows matched</span></div>                <div><b>{numFmt(diag.unmatchedLeft)}</b><span>left rows unmatched</span></div><div><b>{numFmt(diag.unmatchedRight)}</b><span>right rows unmatched</span></div>
                 <div><b>{diag.dupKeysLeft} / {diag.dupKeysRight}</b><span>duplicate keys (left / right)</span></div><div><b>{diag.fanOut}×</b><span>matches per matched left row (1× = no fan-out)</span></div><div><b>{leftKey} = {rightKey}</b><span>keys being matched</span></div>
               </div>
-              {(diag.dupKeysLeft > 0 || diag.dupKeysRight > 0 || diag.fanOut > 1) ? <div className="warn">⚠️ Duplicate keys detected — joined rows can multiply (fan-out {diag.fanOut}×). Remove duplicate key rows before committing.</div> : <div className="ok">✅ No duplicate-key fan-out on these keys.</div>}{(() => { const w = joinPreflight(left, right, leftKey, rightKey); return w.length ? <div style={{marginTop:10}}>{w.map((x,i) => <div key={i} className={x.level === 'warn' ? 'warn' : 'ok'} style={{marginBottom:6}}>{x.text}</div>)}</div> : null })()}</>}
+              {(diag.dupKeysLeft > 0 || diag.dupKeysRight > 0 || diag.fanOut > 1) ? <div className="warn">Duplicate keys detected — joined rows can multiply (fan-out {diag.fanOut}×). Remove duplicate key rows before committing.</div> : <div className="ok">No duplicate-key fan-out on these keys.</div>}{(() => { const w = joinPreflight(left, right, leftKey, rightKey); return w.length ? <div style={{marginTop:10}}>{w.map((x,i) => <div key={i} className={x.level === 'warn' ? 'warn' : 'ok'} style={{marginBottom:6}}>{x.text}</div>)}</div> : null })()}</>}
               <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
                 <button className="btn secondary" onClick={localJoin}>Preview join (instant)</button>
                 <button className="btn" disabled={duckBusy} onClick={previewDuckDB}>{duckBusy ? 'Running DuckDB-Wasm…' : 'Run join in DuckDB-Wasm (SQL)'}</button>

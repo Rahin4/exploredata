@@ -56,7 +56,7 @@ export default function Select({ id, value, onChange, options, placeholder = 'Ch
                 <li key={o.value} id={'dd-opt-' + o.value} role="option" aria-selected={o.value === value} data-active={i === active} className={'dd-option' + (o.value === value ? ' selected' : '') + (i === active ? ' active' : '')} onMouseEnter={() => setActive(i)} onClick={() => choose(o.value)}>
                   <span className="dd-option-main"><span className="dd-option-label">{o.label}</span>{o.hint && <span className="dd-option-hint">{o.hint}</span>}</span>
                   {o.badge && <span className="dd-badge">{o.badge}</span>}
-                  <span className="dd-check" aria-hidden="true">{o.value === value ? '✓' : ''}</span>
+                  <span className="dd-check" aria-hidden="true">{o.value === value ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" /></svg> : ''}</span>
                 </li>))}
             </ul>) : <div className="dd-empty">{emptyText}</div>}
         </div>)}

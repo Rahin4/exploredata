@@ -90,7 +90,7 @@ export default function EconPanel({ ds, theme }: { ds: Dataset; theme: Theme }) 
       grid: { left: 10, right: 16, top: 24, bottom: 48, containLabel: true },
       xAxis: { type: 'category', data: chiRes.bLevels, axisLabel: { color: b.axis, rotate: 24, fontSize: 10 } },
       yAxis: { type: 'category', data: chiRes.aLevels, axisLabel: { color: b.axis, fontSize: 10 } },
-      visualMap: { min: 0, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, textStyle: { color: b.axis }, inRange: { color: ['#1e293b', '#0ea5e9', '#e879f9', '#f43f5e'] } },
+      visualMap: { min: 0, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, textStyle: { color: b.axis }, inRange: { color: ['#4C2365', '#7F5D99', '#9E7EB5', '#4C2365'] } },
       series: [{ type: 'heatmap', data, label: { show: true, color: '#fff', fontSize: 10 } }],
     }
   }
@@ -102,7 +102,7 @@ export default function EconPanel({ ds, theme }: { ds: Dataset; theme: Theme }) 
       grid: { left: 14, right: 20, top: 28, bottom: 10, containLabel: true },
       xAxis: { type: 'value', name: 'fitted', nameTextStyle: { color: b.axis }, axisLabel: { color: b.axis }, splitLine: { lineStyle: { color: b.grid } } },
       yAxis: { type: 'value', name: 'residual', nameTextStyle: { color: b.axis }, axisLabel: { color: b.axis }, splitLine: { lineStyle: { color: b.grid } } },
-      series: [{ type: 'scatter', data: pts, symbolSize: 7, itemStyle: { color: pal[1], opacity: .8 }, markLine: { silent: true, symbol: 'none', lineStyle: { color: '#f43f5e', type: 'dashed' }, data: [{ yAxis: 0 }] } }],
+      series: [{ type: 'scatter', data: pts, symbolSize: 7, itemStyle: { color: pal[1], opacity: .8 }, markLine: { silent: true, symbol: 'none', lineStyle: { color: '#4C2365', type: 'dashed' }, data: [{ yAxis: 0 }] } }],
     }
   }
   const groupControls = (
