@@ -21,7 +21,6 @@ Thumbs.db
 *.py
 *.docx
 new_add.txt
-.freebuff/
 dbg*.py
 fix*.py
 patch*.py
