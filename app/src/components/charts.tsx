@@ -31,6 +31,10 @@ export function ChartBox({ optionKey, build, theme, height = 380, caption, onSel
     if (typeof opt.grid === 'string') opt.grid = { left: 10, right: 16, top: 28, bottom: 8, containLabel: true }
     delete opt.axis; delete opt.text
     // Text-only tooltips: data values never become HTML, so a file cannot inject markup.
+    // Readability pass: enforce a minimum text size/weight on every chart text element
+    const bumpText = (o: any) => { if (!o || typeof o !== 'object') return; for (const k of ['axisLabel','nameTextStyle','label','textStyle','title']) { const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v)) { if (typeof v.fontSize === 'number' && v.fontSize < 13) v.fontSize = 13; if (v.fontSize === undefined && (k === 'axisLabel' || k === 'nameTextStyle' || k === 'label' || k === 'textStyle')) v.fontSize = 13; if (k === 'axisLabel' && (v.fontWeight === undefined || v.fontWeight === 400)) v.fontWeight = 600; if (k === 'label' && v.show && v.fontWeight === undefined) v.fontWeight = 700; } } }
+    bumpText(opt); bumpText(opt.xAxis); bumpText(opt.yAxis); bumpText(opt.title); if (opt.legend) bumpText(opt.legend); bumpText(opt.tooltip); if (Array.isArray(opt.series)) opt.series.forEach((s: any) => { bumpText(s); bumpText(s.label); })
+    if (opt.legend && opt.legend.textStyle && opt.legend.textStyle.fontSize === undefined) opt.legend.textStyle.fontSize = 13
     opt.tooltip = { ...(opt.tooltip || {}), renderMode: 'richText' }
     chart.setOption(opt)
     chart.on('click', (p: any) => { if (selRef.current) selRef.current(p) })

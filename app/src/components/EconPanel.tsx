@@ -88,10 +88,10 @@ export default function EconPanel({ ds, theme }: { ds: Dataset; theme: Theme }) 
     return {
       ...b, tooltip: { formatter: (p: any) => chiRes.aLevels[p.value[1]] + ' x ' + chiRes.bLevels[p.value[0]] + '\n' + p.value[2] + ' rows' },
       grid: { left: 10, right: 16, top: 24, bottom: 48, containLabel: true },
-      xAxis: { type: 'category', data: chiRes.bLevels, axisLabel: { color: b.axis, rotate: 24, fontSize: 10 } },
-      yAxis: { type: 'category', data: chiRes.aLevels, axisLabel: { color: b.axis, fontSize: 10 } },
+      xAxis: { type: 'category', data: chiRes.bLevels, axisLabel: { color: b.axis, rotate: 24, fontSize: 13, fontWeight: 700 } },
+      yAxis: { type: 'category', data: chiRes.aLevels, axisLabel: { color: b.axis, fontSize: 13, fontWeight: 700 } },
       visualMap: { min: 0, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, textStyle: { color: b.axis }, inRange: { color: ['#4C2365', '#7F5D99', '#9E7EB5', '#4C2365'] } },
-      series: [{ type: 'heatmap', data, label: { show: true, color: '#fff', fontSize: 10 } }],
+      series: [{ type: 'heatmap', data, label: { show: true, color: '#fff', fontSize: 13, fontWeight: 700 } }],
     }
   }
   function regOption() {
