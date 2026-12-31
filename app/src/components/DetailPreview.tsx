@@ -24,7 +24,7 @@ export default function DetailPreview({ds}:{ds:Dataset}){
   const missingCells=useMemo(()=>ds.rows.reduce((a,r)=>a+ds.columns.filter(c=>isMissing(r[c])).length,0),[ds])
   return <section className="panel panelspaced">
     <h3>Detailed data preview — {ds.name}</h3>
-    <p className="muted" style={{marginTop:0}}>Search every cell, highlight rows with missing values, and <b>click any row to inspect all its columns</b> below. Tap or click any row for the full value of every cell. {numFmt(ds.rows.length)} rows · {ds.columns.length} columns · {numFmt(missingCells)} missing cells total.</p>
+    <p className="muted" style={{marginTop:0}}>{numFmt(ds.rows.length)} rows · {ds.columns.length} columns · {numFmt(missingCells)} missing cells</p>
     <div className="detailbar">
       <input type="search" placeholder="Search any cell (e.g. 2020, Alpha, 404)…" value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Search preview" />
       <label className="checkrow" style={{display:'flex',gap:6,alignItems:'center',textTransform:'none',letterSpacing:0,fontSize:13,margin:0,color:'var(--text)'}}><input type="checkbox" checked={missingOnly} onChange={e=>setMissingOnly(e.target.checked)} /> Rows with missing values only</label>
@@ -39,8 +39,7 @@ export default function DetailPreview({ds}:{ds:Dataset}){
       </div>
     </div>
     {visibleRows.length===0 && <p className="muted">No rows match. Clear the search or turn off "missing only".</p>}
-    {selectedRow && <div className="rowdetail"><h4 style={{margin:'0 0 8px'}}>Row #{(selected??0)+1} — full record</h4><div className="kvgrid">{ds.columns.map(c=><div key={c}><small>{c}</small><b>{isMissing(selectedRow[c])?<span className="bad">missing</span>:fmt(selectedRow[c])}</b><div className="muted" style={{fontSize:12.5}}>{typeof selectedRow[c]}</div></div>)}</div><button className="btn secondary" style={{marginTop:10}} onClick={()=>setSelected(null)}>Close row detail</button></div>}
-    {!selectedRow && <p className="muted">Tip: click a row above to see every column of that record, including which cells are missing.</p>}
+    {selectedRow && <div className="rowdetail"><h4 style={{margin:'0 0 8px'}}>Row #{(selected??0)+1} — full record</h4><div className="kvgrid">{ds.columns.map(c=><div key={c}><small>{c}</small><b>{isMissing(selectedRow[c])?<span className="bad">missing</span>:fmt(selectedRow[c])}</b><div className="muted" style={{fontSize:12.5}}>{typeof selectedRow[c]}</div></div>)}</div><button className="btn secondary" style={{marginTop:10}} onClick={()=>setSelected(null)}>Close</button></div>}
   </section>
 }
 

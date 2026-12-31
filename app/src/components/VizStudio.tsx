@@ -115,7 +115,7 @@ export default function VizStudio({ds,theme,onPick}:{ds:Dataset;theme:Theme;onPi
 
   return <section className="panel panelspaced">
     <h3>Visualisation studio</h3>
-    <p className="muted" style={{marginTop:0}}>Pick a chart, choose what goes on each axis, and read the caption — it tells you exactly what is plotted. Tap any bar or dot (or hover with a mouse) for exact values.</p>
+    
     <div className="vizcontrols">
       <div><label>Chart type</label><Select value={kind} onChange={v=>setKind(v as ChartKind)} options={Object.entries(kindLabels).map(([k,v])=>({value:k,label:v}))} ariaLabel="Chart type" /></div>
       <div><label>X / Category column</label><Select value={xCol} onChange={setXCol} options={ds.columns.map(c=>{const p=profile(ds,c); return {value:c,label:c,badge:p.type}})} ariaLabel="X / Category column" placeholder="Choose a column" /></div>

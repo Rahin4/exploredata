@@ -168,7 +168,7 @@ function VirtualTable({ ds }: { ds: Dataset }) {
           <tbody>{virt.getVirtualItems().map(v => { const row = rows[v.index]; return <tr key={row.id} style={{ position: 'absolute', top: v.start + 38, left: 0, right: 0, display: 'flex' }}>{row.getVisibleCells().map((cell: any) => <td key={cell.id} style={{ minWidth: 130, flex: '1 0 auto' }} title={fmt(cell.getValue())}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr> })}</tbody>
         </table>
       </div>
-    </div><p className="muted" style={{ marginTop: 6 }}>{ds.rows.length === 0 ? 'No rows match this filter.' : 'The table draws only the rows on screen, so scrolling stays smooth on large files.'} {numFmt(ds.rows.length)} rows total.</p></div>
+    </div><p className="muted" style={{ marginTop: 6 }}>{ds.rows.length === 0 ? 'No rows match.' : ''} {numFmt(ds.rows.length)} rows total.</p></div>
   )
 }
 
@@ -206,6 +206,7 @@ export default function App() {
   const [saveMsg, setSaveMsg] = useState('')
   const [storageInfo, setStorageInfo] = useState<{ granted: boolean; usageMb: number | null; quotaMb: number | null } | null>(null)
   const [rowFilter, setRowFilter] = useState<RowFilter | null>(null)
+  const [mobileImportOpen, setMobileImportOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const active = datasets.find(d => d.id === activeId) || datasets[0]
   const left = datasets.find(d => d.id === leftId) || datasets[0]
@@ -413,7 +414,7 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
         <span style={{ flex: 1 }} />
         <div className="topactions">
           <span className="localchip" title="Your files never leave this browser"><LockIcon /> Local only</span>
-          <button className={'topnav' + (tab === 'contact' ? ' active' : '')} onClick={() => setTab('contact')} aria-label="Open the contact us page"><span className="navicon" aria-hidden="true"><TabIcon k="contact" /></span><span className="topnavlabel">Contact us</span></button>
+          <button className={'topnav' + (tab === 'contact' ? ' active' : '')} onClick={() => { setTab('contact'); setMobileImportOpen(false) }} aria-label="Open the contact us page"><span className="navicon" aria-hidden="true"><TabIcon k="contact" /></span><span className="topnavlabel">Contact</span></button>
           <button className="iconbtn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle light or dark theme" title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>{theme === 'dark' ? <SunIcon /> : <MoonIcon />}</button>
         </div>
         <input ref={fileRef} type="file" accept={ACCEPT} multiple onChange={e => { addFiles(e.target.files); e.target.value = '' }} />
@@ -440,75 +441,74 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
             <text x="72" y="160" textAnchor="middle" fontSize="12" fill="currentColor" opacity=".75">messy file</text>
             <text x="246" y="160" textAnchor="middle" fontSize="12" fill="currentColor" opacity=".75">clean chart</text>
           </svg>
-          <h2 style={{ margin: '10px 0 6px' }}>Start with a file — or explore the sample data</h2>
-          <p className="muted">Drop files anywhere on this page — <b>CSV · TSV · TXT · Excel · Parquet · JSON · NDJSON · XML</b> — or use the button below. The first row must be column headers. Files never leave this device. Add a second file to unlock joins.</p>
-          <button className="btn" onClick={() => fileRef.current?.click()}>Choose files</button>{' '}<button className="btn secondary" onClick={loadSample}>Try sample data (3 country files)</button><p className="muted" style={{marginTop:8}}>The sample loads GDP, Population and Energy files with deliberate mess (a text Year, a duplicate row, a missing value) so you can practise Clean → Join → Insights → Export without your own file.</p>
-          <p className="muted" style={{ marginTop: 14 }}>Tip: in Excel/Google Sheets use File → Save As / Download → CSV, then drop the file in.</p>
+          <h2 style={{ margin: '10px 0 6px' }}>Start with a file</h2>
+          <p className="muted"><b>CSV · TSV · TXT · Excel · Parquet · JSON · NDJSON · XML</b>. First row = headers. Add a second file to unlock joins.</p>
+          <button className="btn" onClick={() => fileRef.current?.click()}>Choose files</button>{' '}<button className="btn secondary" onClick={loadSample}>Try sample data</button><p className="muted" style={{marginTop:8}}>GDP, Population and Energy, with a text Year, a duplicate row and a missing value to fix.</p>
+          <p className="muted" style={{ marginTop: 14 }}>Tip: in Excel, save as CSV first.</p>
         </div></div>
       ) : active ? (
       <div className="layout">
         <aside className="panel sidepane">
-          <div className="side-sec-head"><h3>Datasets in this project</h3><span className="side-count" title={datasets.length + ' dataset' + (datasets.length === 1 ? '' : 's')}>{datasets.length}</span></div>
+          <div className="side-import-group">
+          <div className="side-sec-head"><h3>Datasets</h3><span className="side-count" title={datasets.length + ' dataset' + (datasets.length === 1 ? '' : 's')}>{datasets.length}</span></div>
 <div className="dslist dsmini">{datasets.map(d => <div key={d.id} className="dsrow"><button className={'dsitem' + (d.id === active.id ? ' active' : '')} onClick={() => setActiveId(d.id)} aria-current={d.id === active.id} title={d.name + ' · v' + d.version + ' · ' + numFmt(d.rows.length) + ' rows · ' + d.columns.length + ' cols' + (dsSrc(d) ? ' · ' + dsSrc(d) : '')}><span className="dsname">{dsLabel(d)}</span></button><button className="dsremove" onClick={() => removeDataset(d)} title={'Remove ' + d.name + ' (Undo brings it back)'} aria-label={'Remove ' + d.name} ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>)}</div>
-          <button className="btn secondary side-import" onClick={() => fileRef.current?.click()}><span className="side-btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" /></svg></span>Import files</button>
-          <div className={'drop side-drop' + (dragging ? ' drag' : '')} onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click() } }} aria-label="Drop files anywhere, or click to choose files">
-            <span className="drop-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15.5V5m0 0 3.8 3.8M12 5 8.2 8.8" /><path d="M4.5 15.5V18a2.5 2.5 0 0 0 2.5 2.5h10A2.5 2.5 0 0 0 19.5 18v-2.5" /></svg></span>
-            <span className="drop-title">Drop files to import</span>
-            <span className="drop-sub">or <b>click to browse</b></span>
+          <button className="btn secondary side-import" onClick={() => fileRef.current?.click()}><span className="side-btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" /></svg></span>Import</button>
+          
           </div>
-          <section className="clean-card" aria-label="Clean your data">
+          <section className="clean-card" aria-label="Clean">
             <div className="clean-card-icon navicon" aria-hidden="true"><TabIcon k="clean" /></div>
             <div className="clean-card-body">
-              <h3>Clean your data</h3>
-              <p>Preview every fix before and after. Nothing changes until you press <b>Apply</b>.</p>
+              <h3>Clean</h3>
+              
             </div>
-            <button className="clean-card-btn" onClick={() => setTab('clean')}>Open Clean <span aria-hidden="true">→</span></button>
+            <button className="clean-card-btn" onClick={() => { setTab('clean'); setMobileImportOpen(false) }}>Open <span aria-hidden="true">→</span></button>
           </section>
 
           <div className="sidehead"><h3>History</h3><div className="sidelinks"><button className="linkbtn" onClick={doUndo} disabled={!canUndo}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4" /><path d="M4 9h9a6 6 0 0 1 0 12h-3" /></svg> Undo</button><button className="linkbtn" onClick={doRedo} disabled={!canRedo}>Redo <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 5 4 4-4 4" /><path d="M20 9h-9a6 6 0 0 0 0 12h3" /></svg></button></div></div>
-          {history.length ? <ol className="hist-timeline">{history.slice(0, 8).map((h, i) => <li key={i} className={'hist-step' + (i === 0 ? ' hist-latest' : '')}><span className="hist-rail" aria-hidden="true"><span className="hist-node" /></span><span className="hist-card"><span className="hist-eyebrow">{i === 0 ? 'Latest step' : 'Step ' + (history.length - i)}</span><span className="hist-text">{cleanText(h)}</span></span></li>)}</ol> : <p className="hist-empty">No changes yet — your steps will appear here, newest first.</p>}
+          {history.length ? <ol className="hist-timeline">{history.slice(0, 8).map((h, i) => <li key={i} className={'hist-step' + (i === 0 ? ' hist-latest' : '')}><span className="hist-rail" aria-hidden="true"><span className="hist-node" /></span><span className="hist-card"><span className="hist-eyebrow">{i === 0 ? 'Latest' : 'Step ' + (history.length - i)}</span><span className="hist-text">{cleanText(h)}</span></span></li>)}</ol> : <p className="hist-empty">No changes yet.</p>}
           <div className="savecard">
             <div className="savecard-row">
               <span className="save-dot" aria-hidden="true" />
-              <span className="save-title">Saved in this browser</span>
+              <span className="save-title">Saved locally</span>
               {storageInfo && storageInfo.usageMb !== null && <span className="save-amount">{storageInfo.usageMb} MB used</span>}
             </div>
-            {storageInfo && storageInfo.usageMb !== null && <p className="save-note">{storageInfo.granted ? 'Protected from automatic clearing.' : 'Your data stays on this device.'}</p>}
-            <button className="linkbtn save-clear" onClick={clearSession} title="Remove the copy saved in this browser">Clear saved session</button>
+            
+            <button className="linkbtn save-clear" onClick={clearSession} title="Remove the copy saved in this browser">Clear</button>
           </div>
         </aside>
         <main style={{ minWidth: 0 }}>
-          <div className="hero-band" style={{position:'relative',overflow:'hidden'}}><svg viewBox="0 0 300 90" aria-hidden="true" style={{position:'absolute',right:14,bottom:0,height:84,opacity:.45}}><rect x="10" y="52" width="22" height="30" rx="4" fill="#C4A4DA"/><rect x="42" y="36" width="22" height="46" rx="4" fill="#9E7EB5"/><rect x="74" y="20" width="22" height="62" rx="4" fill="#9E7EB5"/><rect x="106" y="8" width="22" height="74" rx="4" fill="#7F5D99"/><path d="M150 70 C180 30 210 60 240 32 S285 18 292 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8"/></svg><h2 style={{position:'relative'}}>{active.name}</h2><p>{numFmt(active.rows.length)} rows × {active.columns.length} columns — clean it first, then chart it. Everything stays on this device; nothing is uploaded.</p></div><div className="stats">
+          <div className="hero-band" style={{position:'relative',overflow:'hidden'}}><svg viewBox="0 0 300 90" aria-hidden="true" style={{position:'absolute',right:14,bottom:0,height:84,opacity:.45}}><rect x="10" y="52" width="22" height="30" rx="4" fill="#C4A4DA"/><rect x="42" y="36" width="22" height="46" rx="4" fill="#9E7EB5"/><rect x="74" y="20" width="22" height="62" rx="4" fill="#9E7EB5"/><rect x="106" y="8" width="22" height="74" rx="4" fill="#7F5D99"/><path d="M150 70 C180 30 210 60 240 32 S285 18 292 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8"/></svg><h2 style={{position:'relative'}}>{active.name}</h2><p>{numFmt(active.rows.length)} rows × {active.columns.length} columns</p></div><div className="stats">
             <div className="stat"><b>{active.name} · v{active.version}</b><span>{numFmt(active.rows.length)} rows × {active.columns.length} columns</span></div>
             <div className="stat"><b>{profiles.filter(p => p.type === 'numeric').length}</b><span>numeric columns detected</span></div>
             <div className="stat"><b>{avgMissing}%</b><span>average missing values</span></div>
             <div className="stat"><b>{numFmt(dupRows)}</b><span>exact duplicate rows</span></div>
           </div>
-          <div className="tabs" role="tablist" aria-label="Workspace" ref={tabsRef}>
+          <div className="tabs" role="tablist" aria-label="Workspace" ref={tabsRef}><button type="button" className={'tab mobile-import-tab' + (mobileImportOpen ? ' open' : '')} onClick={() => setMobileImportOpen(v => !v)} aria-expanded={mobileImportOpen} aria-controls="mobile-import-panel"><span className="navicon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" /></svg></span><span className="navlabel">{mobileImportOpen ? 'Close' : 'Import'}</span></button>
             {([['overview','Start'],['explore','Explore'],['preview','Rows'],['viz','Charts'],['insights','Insights'],['analysis','Analyse'],['econ','Tests'],['clean','Clean'],['combine','Join']] as const).map(([k,label]) => (
-              <button key={k} role="tab" aria-selected={tab === k} className={'tab' + (tab === k ? ' active' : '')} onClick={() => setTab(k)}><span className="navicon" aria-hidden="true"><TabIcon k={k} /></span><span className="navlabel">{label}</span></button>
+              <button key={k} role="tab" aria-selected={tab === k} className={'tab' + (tab === k ? ' active' : '') + (mobileImportOpen && k === 'overview' ? '' : '')} onClick={() => { setTab(k); setMobileImportOpen(false) }}><span className="navicon" aria-hidden="true"><TabIcon k={k} /></span><span className="navlabel">{label}</span></button>
             ))}
           </div>
+          {mobileImportOpen && <div id="mobile-import-panel" className="side-import-group mobile-import-panel"><div className="side-sec-head"><h3>Datasets</h3><span className="side-count" title={datasets.length + ' dataset' + (datasets.length === 1 ? '' : 's')}>{datasets.length}</span></div><div className="dslist dsmini">{datasets.map(d => <div key={d.id} className="dsrow"><button className={'dsitem' + (d.id === active.id ? ' active' : '')} onClick={() => { setActiveId(d.id); setMobileImportOpen(false) }} aria-current={d.id === active.id} title={d.name + ' · v' + d.version + ' · ' + numFmt(d.rows.length) + ' rows · ' + d.columns.length + ' cols' + (dsSrc(d) ? ' · ' + dsSrc(d) : '')}><span className="dsname">{dsLabel(d)}</span></button><button className="dsremove" onClick={() => removeDataset(d)} title={'Remove ' + d.name + ' (Undo brings it back)'} aria-label={'Remove ' + d.name}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>)}</div><button className="btn secondary side-import" onClick={() => fileRef.current?.click()}><span className="side-btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" /></svg></span>Import</button></div>}
           {rowFilter && active && <div className="filterbar"><span><b>Filter:</b> {rowFilter.col} = {rowFilter.label}</span><span className="chip">{numFmt(rowFiltered ? rowFiltered.rows.length : 0)} of {numFmt(active.rows.length)} rows</span><button className="btn secondary" onClick={() => setRowFilter(null)}>Clear filter</button></div>}
           {tab === 'explore' && <>
-            <section className="panel"><h3>Data preview — {active.name}</h3><p className="muted" style={{ marginTop: 0 }}>Scroll to see all rows. Hover over a cell to read its full value.</p><VirtualTable ds={rowFiltered || active} /></section>
-            <div className="panel panelspaced" style={{marginTop:12}}><h3>Download this data</h3><p className="muted" style={{margin:0}}>Save the active file ({fmt(active.name)} v{active.version}) in your preferred format. Charts can be downloaded as pictures from the Charts tab.</p><div className="dlrow"><button className="btn" onClick={() => downloadCSV(active.name + '_v' + active.version, active.rows, active.columns)}>Download as CSV</button><button className="btn secondary" onClick={() => downloadXLSX(active.name + '_v' + active.version, active.rows, active.columns).catch(e => setError('Excel export failed: ' + (e?.message || e)))}>Download as Excel (.xlsx)</button><button className="btn secondary" onClick={() => downloadParquet(active.name + '_v' + active.version, active.rows, active.columns).catch(e => setError('Parquet export failed: ' + (e?.message || e)))}>Download as Parquet</button><button className="btn secondary" onClick={() => downloadJSON(active.name + '_v' + active.version, active.rows, active.columns)}>Download as JSON</button><button className="btn secondary" onClick={() => downloadTSV(active.name + '_v' + active.version, active.rows, active.columns)}>Download as TSV</button><button className="btn secondary" onClick={() => downloadDictionary(active)}>Data dictionary (CSV)</button><button className="btn secondary" onClick={() => downloadReport(active, history)}>Project report (.md)</button><button className="btn secondary" onClick={() => downloadPythonScript(active, history)}>Reproduce script (.py)</button></div><p className="muted" style={{marginTop:8}}>Charts: use the “Download this chart (PNG)” link under any chart to save that exact chart. The dictionary documents every column; the report lists columns + history; the Python script replays your steps in pandas.</p></div><div className="colsearch"><input type="search" placeholder="Search columns (e.g. year, price)…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search columns" /></div>
+            <section className="panel"><h3>{active.name}</h3><VirtualTable ds={rowFiltered || active} /></section>
+            <div className="panel panelspaced" style={{marginTop:12}}><h3>Download</h3><div className="dlrow"><button className="btn" onClick={() => downloadCSV(active.name + '_v' + active.version, active.rows, active.columns)}>Download as CSV</button><button className="btn secondary" onClick={() => downloadXLSX(active.name + '_v' + active.version, active.rows, active.columns).catch(e => setError('Excel export failed: ' + (e?.message || e)))}>Download as Excel (.xlsx)</button><button className="btn secondary" onClick={() => downloadParquet(active.name + '_v' + active.version, active.rows, active.columns).catch(e => setError('Parquet export failed: ' + (e?.message || e)))}>Download as Parquet</button><button className="btn secondary" onClick={() => downloadJSON(active.name + '_v' + active.version, active.rows, active.columns)}>Download as JSON</button><button className="btn secondary" onClick={() => downloadTSV(active.name + '_v' + active.version, active.rows, active.columns)}>Download as TSV</button><button className="btn secondary" onClick={() => downloadDictionary(active)}>Data dictionary (CSV)</button><button className="btn secondary" onClick={() => downloadReport(active, history)}>Project report (.md)</button><button className="btn secondary" onClick={() => downloadPythonScript(active, history)}>Reproduce script (.py)</button></div></div><div className="colsearch"><input type="search" placeholder="Search columns…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search columns" /></div>
             <h3 style={{ margin: '16px 0 0' }}>Column guide — descriptive statistics for every column</h3>
-            <p className="muted" style={{ marginTop: 4 }}>Each card shows the numbers for one column. The chart title says what the chart shows. The axes have labels. The <b>Reading</b> line at the bottom explains the numbers in plain words.</p>
+            
             <div className="gallery">{profiles.map(p => <ColumnCard key={p.col} p={p} theme={theme} onPick={pickBar} />)}</div>
             {profiles.length === 0 && <p className="muted">No columns match “{search}”.</p>}
           </>}
           {tab === 'overview' && <Overview datasets={datasets} active={active} />}
           {tab === 'preview' && <DetailPreview ds={rowFiltered || active} />}
           {tab === 'viz' && <Suspense fallback={<p className='muted'>Loading…</p>}><VizStudio ds={active} theme={theme} onPick={setRowFilter} /></Suspense>}
-          {tab === 'insights' && <Suspense fallback={<p className='muted'>Loading…</p>}><InsightsPanel ds={active} theme={theme} goTab={(t) => setTab(t as typeof tab)} /></Suspense>}
+          {tab === 'insights' && <Suspense fallback={<p className='muted'>Loading…</p>}><InsightsPanel ds={active} theme={theme} goTab={(t) => { setTab(t as typeof tab); setMobileImportOpen(false) }} /></Suspense>}
           {tab === 'analysis' && <Suspense fallback={<p className='muted'>Loading…</p>}><AnalysisPanel ds={active} theme={theme} /></Suspense>}
           {tab === 'econ' && <Suspense fallback={<p className='muted'>Loading…</p>}><EconPanel key={active.id} ds={active} theme={theme} /></Suspense>}
           {tab === 'contact' && <Suspense fallback={<p className="muted">Loading…</p>}><Contact datasets={datasets} /></Suspense>}
           {tab === 'clean' && <Suspense fallback={<p className='muted'>Loading…</p>}><CleanPanel ds={active} onApply={(rows,label)=>bump(active, rows, label)} /></Suspense>}
           {tab === 'combine' && (
             <section className="panel"><h3>Join builder — check the match before you commit</h3>
-              <p className="muted">Pick a left and right dataset and the key column in each. Diagnostics update instantly; DuckDB-Wasm then runs the real SQL join in your browser.</p>
+              <p className="muted">DuckDB-Wasm runs the join in your browser.</p>
               {datasets.length < 2 ? <div className="warn">You have {datasets.length} dataset{datasets.length === 1 ? '' : 's'}. Drop a second CSV / JSON file anywhere on the page to enable joining.</div> : <>
               <div className="grid2">
                 <div><label>Left dataset</label><Select value={left?.id||''} onChange={v=>{setLeftId(v); setLeftKey(pickKey(datasets.find(x=>x.id===v)))}} options={datasets.map(d=>({value:d.id,label:d.name,hint:numFmt(d.rows.length)+' rows'}))} ariaLabel="Left dataset" placeholder="Choose a dataset" /><label>Left key column</label><Select value={leftKey} onChange={setLeftKey} options={(left?.columns||[]).map(c=>({value:c,label:c,badge:'key column'}))} ariaLabel="Left key column" placeholder="Choose a key column" /></div>
@@ -535,7 +535,7 @@ function bump(ds: Dataset, rows: Row[], label: string) { pushHistoryState(datase
         </div>
       )}
       <footer className="foot"><div className="footgrid">
-        <div className="footbrand"><div className="logo" style={{fontSize:20}}><BrandMark id="brand-ftr" />Explore<span>Data</span></div><p>Turn messy files into one clean, trustworthy dataset — right in your browser. Nothing is uploaded, nothing leaves your device.</p><p className="footnote">CSV · Excel · Parquet · JSON · NDJSON · XML</p></div>
+        <div className="footbrand"><div className="logo" style={{fontSize:20}}><BrandMark id="brand-ftr" />Explore<span>Data</span></div><p>Clean data in your browser. Nothing is uploaded.</p><p className="footnote">CSV · Excel · Parquet · JSON · NDJSON · XML</p></div>
         <div><h4><span className="footdot" aria-hidden="true"></span>What you can do</h4><ul><li>Import CSV, Excel, Parquet, JSON, NDJSON and XML</li><li>See profiles, distributions and charts for every column</li><li>Analyse relations, trends and filters with suggested next steps</li><li>Clean, fill empty cells, and fix text safely — with previews</li><li>Join or stack two files with a preview first</li><li>Download data (CSV/XLSX/Parquet/JSON), a report, and chart PNGs</li></ul></div>
         <div><h4><span className="footdot" aria-hidden="true"></span>Handy shortcuts</h4><ul><li><b>Drop files</b> anywhere to import them</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</li><li>Sun/moon (top right) toggles light / dark</li><li>Your work auto-saves in this browser</li></ul></div>
       </div><div className="footbase"><span>ExploreData — local-first, no-code data workbench</span><span>Your files stay on this device</span></div></footer>

@@ -37,7 +37,7 @@ export default function AnalysisPanel({ds,theme}:{ds:Dataset;theme:Theme}){
 
   return <>
     <section className="panel panelspaced"><h3>Analyse lab — relationships, groups and correlation</h3>
-      <p className="muted" style={{marginTop:0}}>Everything here shows <b>n</b> (rows used) and says what was excluded. Association is not causation.</p>
+      <p className="muted" style={{marginTop:0}}>n = rows used. Association is not causation.</p>
       <div className="analysisgrid">
         <div>
           <div className="vizcontrols two">
@@ -63,7 +63,7 @@ export default function AnalysisPanel({ds,theme}:{ds:Dataset;theme:Theme}){
       </div>
     </section>
     <section className="panel panelspaced"><h3>Strongest numeric relationships</h3>
-      {pairs.length? <div>{pairs.map(p=><span key={p.a+p.b} className="chip pairchip">{p.a} × {p.b}: r={p.r} (n={p.n.toLocaleString()})</span>)}<p className="seclabel">Ranked by |r| · always check the scatter above before interpreting</p></div> : <p className="muted">Need at least two numeric columns with paired values.</p>}
+      {pairs.length? <div>{pairs.map(p=><span key={p.a+p.b} className="chip pairchip">{p.a} × {p.b}: r={p.r} (n={p.n.toLocaleString()})</span>)}<p className="seclabel">Ranked by |r|</p></div> : <p className="muted">Need at least two numeric columns with paired values.</p>}
       {numericCols.length>=2 && <><ChartBox optionKey={'matrix'+ds.version+numericCols.join(',')} build={()=>corrMatrixOption()} theme={theme} height={340} caption="Correlation heatmap: 1.00 = perfect positive, −1.00 = perfect negative, 0 = no linear link. Diagonal is each column with itself." /></>}
     </section>
   </>

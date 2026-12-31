@@ -42,7 +42,7 @@ export function ChartBox({ optionKey, build, theme, height = 380, caption, onSel
     return () => { ro.disconnect(); chart.dispose() }
   }, [optionKey, theme])
   function download() { if (ref.current) downloadChartPNG(ref.current, title || optionKey.replace(/[^a-z0-9-_]+/gi, '_') || 'chart') }
-  return <div><div ref={ref} style={{ height, width: '100%' }} />{caption && <div className="chartcaption" style={{ textAlign: 'left' }}>{caption}</div>}<div style={{ marginTop: 4 }}><button className="linkbtn" onClick={download} aria-label="Download this chart as PNG">Download this chart (PNG)</button></div></div>
+  return <div><div ref={ref} style={{ height, width: '100%' }} />{caption && <div className="chartcaption" style={{ textAlign: 'left' }}>{caption}</div>}<div style={{ marginTop: 4 }}><button className="linkbtn" onClick={download} aria-label="Download this chart as PNG">Download PNG</button></div></div>
 }
 export function baseOpts(theme: Theme) { const c = axisColors(theme); return { axis: c.axis, grid: c.grid, text: theme === 'dark' ? '#ffffff' : '#22102f', tooltip: theme === 'dark' ? { renderMode: 'richText', backgroundColor: '#241636', borderColor: '#513b73', textStyle: { color: '#ffffff', fontFamily: 'Onest, system-ui, sans-serif', fontSize: 14 } } : { renderMode: 'richText', backgroundColor: '#ffffff', borderColor: '#ddd0e8', textStyle: { color: '#22102f', fontFamily: 'Onest, system-ui, sans-serif', fontSize: 14 } } } }
 export function palette() { return ['#4C2365', '#7F5D99', '#9E7EB5', '#C4A4DA', '#5b2d82', '#8a6bb0', '#a98cc4', '#d3bce8'] }

@@ -64,7 +64,7 @@ export default function InsightsPanel({ ds, theme, goTab }: { ds: Dataset; theme
   return <>
     <section className="panel panelspaced">
       <h3>Insights — what should I look at, and what should I do?</h3>
-      <p className="muted" style={{ marginTop: 0 }}>Answer four simple questions, one at a time. Each answer ends with a clear next step.</p>
+      
       <div className="insightsteps">
         <div className="insightstep"><b>1 · Distribution</b><span>How is one column spread out?</span></div>
         <div className="insightstep"><b>2 · Relation</b><span>Do two columns move together?</span></div>
@@ -96,14 +96,14 @@ export default function InsightsPanel({ ds, theme, goTab }: { ds: Dataset; theme
           {sel('Column X (numeric)', relA, setRelA, numericCols, 'ins-ra')}
           {sel('Column Y (numeric)', relB, setRelB, numericCols, 'ins-rb')}
         </div>
-        {numericCols.length >= 2 ? <ChartBox optionKey={'rel' + relA + relB + ds.version} build={() => scatterOption()} theme={theme} height={290} caption="Each dot is a row with both values. Tilted cloud = relationship; round blob = no linear link." /> : <p className="muted">This dataset has fewer than two numeric columns, so correlations cannot be computed. Cast a text column to numbers in Clean, or join another file.</p>}
+        {numericCols.length >= 2 ? <ChartBox optionKey={'rel' + relA + relB + ds.version} build={() => scatterOption()} theme={theme} height={290} caption="Each dot = a row." /> : <p className="muted">This dataset has fewer than two numeric columns, so correlations cannot be computed. Cast a text column to numbers in Clean, or join another file.</p>}
         {relNow && <div className="readingcard">
           <div className="readinghead"><span className="readingtitle">Verdict</span><span className={'dirbadge ' + (Math.abs(relNow.r ?? 0) >= 0.7 ? 'dir-rising' : Math.abs(relNow.r ?? 0) >= 0.4 ? 'dir-flat' : 'dir-falling')}>{relNow.strength}</span><span className="chip">Pearson r = <b>{relNow.r ?? '—'}</b></span><span className="chip">n = {numFmt(relNow.n)} rows</span></div>
           <p className="readingtext"><b>{relA}</b> × <b>{relB}</b>{relNow.direction ? ' · ' + relNow.direction : ''}. {Math.abs(relNow.r ?? 0) >= 0.7 ? 'Strong enough to be worth modelling — but association is not causation.' : Math.abs(relNow.r ?? 0) >= 0.4 ? 'Worth a closer look in Analyse (scatter + trend line). Check whether a few extreme rows drive it.' : 'Weak link — do not build a story on this pair. Try another pairing from the list below.'}</p>
           <div className="nextstep"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6" /></svg><span><b>Next step:</b> {Math.abs(relNow.r ?? 0) >= 0.7 ? 'Try a regression in Tests, and always look for a third column that might explain both.' : Math.abs(relNow.r ?? 0) >= 0.4 ? 'Open the Analyse tab and check the scatter for a curve or a few rows driving the link.' : 'Pick another pair from the ranked chips below — the top one is the strongest lead.'}</span></div>
         </div>}
         {relations.length > 0 && <div>
-          <p className="seclabel">All numeric pairs · ranked by |r| — click one to plot it</p>
+          <p className="seclabel">Pairs ranked by |r|</p>
           <div className="pairchips">{relations.slice(0, 8).map(r => <button key={r.a + '|' + r.b} className="chip pairchip" onClick={() => { setRelA(r.a); setRelB(r.b) }} title="Plot this pair">{r.a} × {r.b}: r={r.r ?? '—'} ({strengthLabel(r.r).strength})</button>)}</div>
         </div>}
       </section>
@@ -111,7 +111,7 @@ export default function InsightsPanel({ ds, theme, goTab }: { ds: Dataset; theme
     <div className="analysisgrid">
       <section className="panel panelspaced">
         <h3>3 · Trend — rising, falling, or flat?</h3>
-        <p className="muted" style={{ marginTop: 0 }}>Pick a time/order column (date or numeric) and a value column. The line shows the mean of the value for each X, in order.</p>
+        
         <div className="vizcontrols two">
           {sel('Over time / order (X)', trendX, setTrendX, [...dateCols, ...numericCols], 'ins-tx')}
           {sel('Value (Y, numeric)', trendY, setTrendY, numericCols, 'ins-ty')}
@@ -131,7 +131,7 @@ export default function InsightsPanel({ ds, theme, goTab }: { ds: Dataset; theme
       </section>
       <section className="panel panelspaced">
         <h3>4 · Filter — slice the data and read the result</h3>
-        <p className="muted" style={{ marginTop: 0 }}>Keep only rows where a column matches a rule, and see immediately how much data survives — and whether the slice is still trustworthy.</p>
+        
         <div className="mixgrid">
           <div><label htmlFor="ins-fc">Column</label><Select id="ins-fc" value={ds.columns.includes(fCol) ? fCol : (ds.columns[0] || '')} onChange={setFCol} options={colOpts(ds.columns)} ariaLabel="Filter column" placeholder="Choose a column" /></div>
           <div><label htmlFor="ins-fo">Rule</label><select className="dd-native" id="ins-fo" value={fOp} onChange={e => setFOp(e.target.value)}><option value="=">=</option><option value="!=">!=</option><option value=">=">&gt;=</option><option value="<=">&lt;=</option><option value=">">&gt;</option><option value="<">&lt;</option><option value="contains">contains</option></select></div>
